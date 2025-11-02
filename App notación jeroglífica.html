@@ -1,0 +1,589 @@
+!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistemas Numéricos Antiguos</title>
+    <!-- Carga de Tailwind CSS para estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos personalizados para la paleta de colores egipcia y la fuente */
+        :root {
+            --color-sand: #fef3c7; /* Arena clara */
+            --color-gold: #fbbf24; /* Dorado - Símbolos Egipcios */
+            --color-terracotta: #b45309; /* Terracota - Símbolos Babilónicos */
+            --color-dark-blue: #1e3a8a; /* Azul oscuro/Lapis Lazuli */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-sand);
+            color: var(--color-dark-blue);
+        }
+        /* Estilos para el sistema Egipcio */
+        .hieroglyph-container {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem; 
+            padding: 1rem;
+            min-height: 10rem;
+        }
+        .hieroglyph-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.25rem; 
+            margin-right: 1rem;
+        }
+        .hieroglyph-group svg {
+            color: var(--color-gold); 
+            stroke-width: 2px;
+            stroke-linecap: round;
+        }
+
+        /* Estilos para el sistema Babilónico */
+        .babylonian-container {
+            /* Flex vertical para centrar el contenido principal y el footer de descomposición */
+            display: flex;
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center; 
+            padding: 1rem;
+            min-height: 8rem;
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        /* Contenedor de la notación cuneiforme (Base 60) */
+        .babylonian-notation {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-end; /* Alinea los símbolos a la línea de base */
+            width: 100%;
+        }
+
+        .babylonian-symbol {
+            color: var(--color-terracotta); /* Color Terracota para diferenciación */
+            fill: currentColor;
+            margin: 0 2px;
+        }
+
+        /* Estilos compartidos */
+        input:focus {
+            border-color: var(--color-gold);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.5);
+        }
+        .symbol-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        .symbol-item {
+            text-align: center;
+            min-width: 80px;
+        }
+        .symbol-item svg {
+            color: var(--color-terracotta);
+        }
+        /* Símbolo de cero posicional (moderno) */
+        .zero-placeholder {
+            width: 25px;
+            height: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 4px;
+        }
+        .zero-placeholder svg {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Estilo para el espacio sutil de separación sexagesimal */
+        .sexagesimal-separator {
+            width: 3rem; /* Espacio horizontal */
+            height: 1.5rem;
+            border-left: 2px solid #3f3f46; /* Borde vertical sutil */
+            border-right: 2px solid #3f3f46;
+            margin: 0 0.5rem;
+            align-self: flex-end;
+            margin-bottom: 0.5rem;
+            cursor: help; /* Indica que es un elemento informativo/interactivo */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Contenedor Principal (Egipcio) -->
+    <div class="w-full max-w-4xl bg-white shadow-2xl rounded-xl p-8 transition-all duration-300 mb-8">
+        <!-- Encabezado Egipcio -->
+        <header class="text-center mb-6 border-b-2 border-amber-500 pb-4">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-amber-700">
+                El sistema de notación jeroglífica
+            </h1>
+            <p class="text-lg text-gray-600 mt-2">
+                Convierte números arábigos modernos a la notación jeroglífica.
+            </p>
+        </header>
+
+        <!-- Descripción de Símbolos Egipcios -->
+        <div class="mb-8 p-4 bg-amber-50 rounded-lg shadow-md">
+            <h3 class="text-lg font-bold text-amber-800 mb-3 text-center">
+                Jeroglíficos y sus Valores
+            </h3>
+            <div id="egyptianDescription" class="symbol-list text-sm text-gray-700">
+                <!-- Los símbolos egipcios serán insertados aquí por JS -->
+            </div>
+        </div>
+
+        <!-- Controles de Input Egipcio -->
+        <div class="mb-8 p-4 bg-yellow-50 rounded-lg shadow-inner">
+            <!-- Título Egipcio Modificado -->
+            <label for="numberInput" class="block text-xl font-semibold mb-2 text-amber-700">
+                Introduce un Número
+            </label>
+            <input 
+                type="number" 
+                id="numberInput" 
+                placeholder="Ej: 42503 (Máx: 9,999,999)"
+                min="0"
+                max="9999999"
+                class="w-full p-3 border-4 border-amber-300 rounded-lg text-lg text-gray-800 focus:ring-amber-500 focus:border-amber-500 transition-shadow"
+            >
+        </div>
+
+        <!-- Área de Resultados Egipcia -->
+        <section class="bg-gray-800 rounded-xl p-6 shadow-xl">
+            <h2 class="text-xl font-bold text-gray-100 mb-4 border-b border-gray-600 pb-2">
+                Representación Jeroglífica
+            </h2>
+            <div id="output" class="hieroglyph-container bg-gray-900 rounded-lg border-2 border-amber-500">
+                <p class="text-gray-400 p-8 text-center w-full">
+                    El resultado aparecerá aquí una vez que introduzcas un número.
+                </p>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Contenedor Principal (Babilónico) -->
+    <div class="w-full max-w-4xl bg-white shadow-2xl rounded-xl p-8 transition-all duration-300">
+        <!-- Encabezado Babilónico -->
+        <header class="text-center mb-6 border-b-2 border-terracotta pb-4">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-terracotta">
+                Notación sexagesimal cuneiforme
+            </h1>
+            <p class="text-lg text-gray-600 mt-2">
+                Convierte números decimales a la notación sexagesimal cuneiforme.
+            </p>
+        </header>
+
+        <!-- Descripción de Símbolos Babilónicos (Añadido) -->
+        <div class="mb-8 p-4 bg-red-50 rounded-lg shadow-md">
+            <h3 class="text-lg font-bold text-terracotta mb-3 text-center">
+                Símbolos Cuneiformes y sus Valores (Base 60)
+            </h3>
+            <div id="babylonianDescription" class="symbol-list text-sm text-gray-700">
+                <!-- Los símbolos Babilónicos serán insertados aquí por JS -->
+            </div>
+        </div>
+
+        <!-- Controles de Input Babilónico -->
+        <div class="mb-8 p-4 bg-red-100 rounded-lg shadow-inner">
+            <!-- Título Babilónico Modificado -->
+            <label for="babylonianInput" class="block text-xl font-semibold mb-2 text-terracotta">
+                Introduce un Número
+            </label>
+            <input 
+                type="text" 
+                id="babylonianInput" 
+                placeholder="Ej: 10000.5 o 3.1415"
+                class="w-full p-3 border-4 border-terracotta rounded-lg text-lg text-gray-800 focus:ring-terracotta focus:border-terracotta transition-shadow"
+            >
+            <p class="text-sm text-gray-500 mt-2">Usa el punto decimal (.). La conversión de la parte fraccionaria se limita a 3 lugares sexagesimales.</p>
+        </div>
+
+        <!-- Área de Resultados Babilónica -->
+        <section class="bg-gray-800 rounded-xl p-6 shadow-xl">
+            <h2 class="text-xl font-bold text-gray-100 mb-4 border-b border-gray-600 pb-2">
+                Representación Cuneiforme (Base 60)
+            </h2>
+            <div id="babylonianOutput" class="babylonian-container bg-gray-900 rounded-lg border-2 border-terracotta">
+                <p class="text-gray-400 p-8 text-center w-full">
+                    El resultado aparecerá aquí una vez que introduzcas un número.
+                </p>
+            </div>
+        </section>
+
+        <footer class="mt-8 text-sm text-center text-gray-500">
+            <p>
+                La notación sexagesimal babilónica era ambigua, no indicaba la posición del punto (unidad). 
+                La separación implícita entre la parte entera y la fraccionaria se indica arriba con un espacio.
+            </p>
+        </footer>
+    </div>
+    
+    <script>
+        // 1. Definición de los símbolos
+        
+        // Símbolos Egipcios (Se mantienen iguales)
+        const EGYPTIAN_SYMBOLS = [
+            { value: 1000000, name: "Hombre Arrodillado", svg: '<svg viewBox="0 0 30 30" class="w-8 h-8"><circle cx="15" cy="5" r="3" fill="currentColor"/><path d="M15 8 V18 M15 18 Q10 25 5 25 M15 18 Q20 25 25 25 M5 10 L10 5 M25 10 L20 5" stroke="currentColor" stroke-width="2" fill="none"/></svg>' },
+            { value: 100000, name: "Renacuajo/Pez", svg: '<svg viewBox="0 0 30 20" class="w-8 h-6"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 10 L25 5 M17 10 L25 15" stroke="currentColor" stroke-width="2" fill="none"/></svg>' },
+            { value: 10000, name: "Dedo Doblado", svg: '<svg viewBox="0 0 30 30" class="w-7 h-7"><path d="M5 25 L5 15 Q15 0 25 10 L25 25" stroke="currentColor" stroke-width="2" fill="none"/></svg>' },
+            { value: 1000, name: "Flor de Loto", svg: '<svg viewBox="0 0 30 35" class="w-7 h-8"><path d="M15 35 V15 M15 15 L5 5 M15 15 L25 5 M5 5 Q15 0 25 5" stroke="currentColor" stroke-width="2" fill="none"/></svg>' },
+            { value: 100, name: "Lazo Enrollado", svg: '<svg viewBox="0 0 30 30" class="w-7 h-7"><path d="M20 25 A 10 10 0 1 0 20 5 A 5 5 0 1 1 10 10" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
+            { value: 10, name: "Arco Semicircular", svg: '<svg viewBox="0 0 30 30" class="w-6 h-7"><path d="M5 25 Q15 0 25 25" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
+            { value: 1, name: "Línea Vertical", svg: '<svg viewBox="0 0 10 30" class="w-2 h-7"><line x1="5" y1="0" x2="5" y2="30" stroke="currentColor" stroke-width="2"/></svg>' }
+        ];
+
+        // Símbolos Babilónicos (Cuneiformes)
+        const BABYLONIAN_UNIT = {
+            value: 1, 
+            name: "Cuña", 
+            svg_desc: '<svg viewBox="0 0 20 30" class="w-4 h-6 babylonian-symbol"><path d="M 10 5 L 15 25 L 5 25 Z" fill="currentColor"/></svg>',
+            svg_group: '<svg viewBox="0 0 20 30" class="w-3 h-5 babylonian-symbol"><path d="M 10 5 L 15 25 L 5 25 Z" fill="currentColor"/></svg>'
+        };
+        const BABYLONIAN_TEN = {
+            value: 10, 
+            name: "Chevrón", 
+            svg_main: '<svg viewBox="0 0 30 20" class="w-6 h-4 babylonian-symbol"><path d="M 25 10 L 5 5 L 5 15 Z" fill="currentColor"/></svg>'
+        };
+        // Cero Posicional (sólo para la notación posicional, dos cuñas inclinadas)
+        const BABYLONIAN_ZERO = {
+            name: "Cero Posicional (Šu-Nigida)", 
+            svg: `
+                <div class="zero-placeholder" title="Cero Posicional">
+                    <svg viewBox="0 0 30 30" class="text-gray-500">
+                        <path d="M 5 10 L 15 10 L 10 20 Z" fill="currentColor" transform="rotate(-30 15 15) translate(0 -5) scale(0.6)" />
+                        <path d="M 5 10 L 15 10 L 10 20 Z" fill="currentColor" transform="rotate(30 15 15) translate(0 5) scale(0.6)" />
+                    </svg>
+                </div>
+            `
+        };
+
+
+        // 2. Obtención de elementos del DOM
+        const egyptianInput = document.getElementById('numberInput');
+        const egyptianOutput = document.getElementById('output');
+        const egyptianDescription = document.getElementById('egyptianDescription');
+
+        const babylonianInput = document.getElementById('babylonianInput');
+        const babylonianOutput = document.getElementById('babylonianOutput');
+        const babylonianDescription = document.getElementById('babylonianDescription');
+
+        // Funciones de descripción (Se mantienen iguales)
+        function populateEgyptianDescription() { 
+            let html = '';
+            [...EGYPTIAN_SYMBOLS].reverse().forEach(symbol => {
+                const smallSvg = symbol.svg.replace('w-8 h-8', 'w-6 h-6').replace('w-7 h-7', 'w-5 h-5').replace('w-6 h-7', 'w-4 h-5').replace('w-7 h-8', 'w-5 h-6').replace('w-2 h-7', 'w-2 h-4');
+                html += `<div class="symbol-item">${smallSvg}<div class="mt-1 font-semibold">${symbol.value.toLocaleString('es-ES')}</div><div class="text-xs text-gray-500">(${symbol.name})</div></div>`;
+            });
+            egyptianDescription.innerHTML = html;
+        }
+        function populateBabylonianDescription() { 
+             const list = [BABYLONIAN_TEN, BABYLONIAN_UNIT];
+            let html = '';
+            list.forEach(symbol => {
+                const svg = symbol.value === 10 ? symbol.svg_main : BABYLONIAN_UNIT.svg_desc; 
+                html += `<div class="symbol-item">${svg}<div class="mt-1 font-semibold">${symbol.value.toLocaleString('es-ES')}</div><div class="text-xs text-gray-500">(${symbol.name})</div></div>`;
+            });
+             // Add zero for completeness
+            html += `<div class="symbol-item">${BABYLONIAN_ZERO.svg}<div class="mt-1 font-semibold">0</div><div class="text-xs text-gray-500">(${BABYLONIAN_ZERO.name})</div></div>`;
+            babylonianDescription.innerHTML = html;
+        }
+        
+        // La función de conversión egipcia se mantiene igual
+        function convertToEgyptianHieroglyphics(number) {
+            
+            if (number === null || number === undefined || number === "") {
+                egyptianOutput.innerHTML = '<p class="text-gray-400 p-8 text-center w-full">Ingresa un número para comenzar.</p>';
+                return;
+            }
+            
+            let num = parseInt(number, 10);
+
+            if (isNaN(num) || num < 0 || num > 9999999) {
+                egyptianOutput.innerHTML = '<p class="text-red-400 p-8 text-center w-full">Error: Introduce un número entero entre 0 y 9,999,999.</p>';
+                return;
+            }
+
+            if (num === 0) {
+                egyptianOutput.innerHTML = '<p class="text-gray-400 p-8 text-center w-full">El cero no tenía una representación jeroglífica específica en el sistema aditivo.</p>';
+                return;
+            }
+
+            let hieroglyphicHTML = '';
+
+            for (const symbol of EGYPTIAN_SYMBOLS) {
+                const value = symbol.value;
+                const count = Math.floor(num / value); 
+
+                if (count > 0) {
+                    let groupHTML = `<div class="hieroglyph-group" title="${count} x ${value} (${symbol.name})">`;
+                    
+                    for (let i = 0; i < count; i++) {
+                        groupHTML += symbol.svg;
+                    }
+
+                    groupHTML += '</div>';
+                    hieroglyphicHTML += groupHTML;
+                    
+                    num -= count * value;
+                }
+            }
+
+            egyptianOutput.innerHTML = hieroglyphicHTML;
+        }
+
+        // Helper function to generate the grouped unit wedges (1-9) - Se mantiene igual
+        function getBabylonianUnitsHTML(numUnits) {
+            if (numUnits === 0) return '';
+            let html = '';
+            
+            // Contenedor exterior para los grupos horizontales de cuñas
+            html += '<div class="flex flex-row items-end justify-center">';
+
+            // Calcular cuántas pilas de 3 y el tamaño de la última pila
+            const numFullStacks = Math.floor(numUnits / 3);
+            const lastStackSize = numUnits % 3;
+
+            // 1. Generar pilas completas de 3 (si numUnits >= 3)
+            for (let i = 0; i < numFullStacks; i++) {
+                // Cada pila es un contenedor vertical (flex-col)
+                html += '<div class="flex flex-col mx-0.5">'; 
+                for (let j = 0; j < 3; j++) {
+                    // Usar el SVG de cuña compacta
+                    html += BABYLONIAN_UNIT.svg_group;
+                }
+                html += '</div>'; 
+            }
+
+            // 2. Generar la última pila, potencialmente incompleta (para 1, 2, o el resto)
+            if (lastStackSize > 0) {
+                html += '<div class="flex flex-col mx-0.5">';
+                for (let i = 0; i < lastStackSize; i++) {
+                    // Usar el SVG de cuña compacta
+                    html += BABYLONIAN_UNIT.svg_group;
+                }
+                html += '</div>'; 
+            }
+            
+            html += '</div>'; 
+            return html;
+        }
+
+        /**
+         * Convierte un número (0-59) a su representación cuneiforme aditiva.
+         * @param {number} digit - El valor sexagesimal (0-59).
+         * @param {number} power - La potencia de 60 (para el título).
+         * @returns {string} HTML con los símbolos cuneiformes.
+         */
+        function cuneiformDigitToHTML(digit, power) {
+            if (digit < 0 || digit > 59) return '';
+            
+            if (digit === 0) {
+                // Usar el símbolo de cero posicional
+                 return BABYLONIAN_ZERO.svg;
+            }
+
+            let digitHTML = `<div class="flex items-end flex-wrap justify-center" title="Lugar Sexagesimal: ${digit} (60^${power})">`;
+
+            // a) Chevrons (Tens)
+            const countTens = Math.floor(digit / 10);
+            const unitsRemainder = digit % 10;
+            
+            for (let i = 0; i < countTens; i++) {
+                digitHTML += BABYLONIAN_TEN.svg_main;
+            }
+            
+            // b) Grouped Wedges (Units)
+            digitHTML += getBabylonianUnitsHTML(unitsRemainder);
+
+            digitHTML += '</div>'; // Close flex container for the digit
+            return digitHTML;
+        }
+        
+        // Función principal para la conversión Babilónica (Base 60 con fracciones)
+        function convertToBabylonian(inputString) {
+            babylonianOutput.innerHTML = '';
+            
+            if (!inputString || inputString.trim() === "") {
+                babylonianOutput.innerHTML = '<p class="text-gray-400 p-8 text-center w-full">Ingresa un número para comenzar.</p>';
+                return;
+            }
+
+            const num = parseFloat(inputString);
+            if (isNaN(num) || num < 0) {
+                babylonianOutput.innerHTML = '<p class="text-red-400 p-8 text-center w-full">Error: Introduce un número decimal no negativo válido.</p>';
+                return;
+            }
+            
+            if (num === 0) {
+                babylonianOutput.innerHTML = '<p class="text-gray-400 p-8 text-center w-full">0</p>';
+                return;
+            }
+
+            const parts = inputString.split('.');
+            let integerPart = parseInt(parts[0], 10);
+            // Asegurarse de que la parte fraccionaria se maneje como un número entre 0 y 1
+            let fractionalPart = parts.length > 1 && parts[1].length > 0 ? parseFloat('0.' + parts[1]) : 0;
+            
+            let sexagesimalDigits = [];
+            let fractionalDigits = [];
+            
+            // 1. Convertir la Parte Entera (Multiplicación por 60^n)
+            let tempInt = integerPart;
+            let tempIntForDecomposition = integerPart; // Guardamos para calcular el exponente correcto
+            let powerCounter = 0;
+
+            if (tempInt === 0 && fractionalPart === 0) {
+                sexagesimalDigits.push(0);
+            } else if (tempInt > 0) {
+                // Encontrar la potencia máxima
+                while (Math.pow(60, powerCounter) <= tempIntForDecomposition) {
+                    powerCounter++;
+                }
+                powerCounter--;
+                
+                // Generar dígitos enteros (desde la potencia más alta)
+                let temp = integerPart;
+                while(powerCounter >= 0) {
+                    const powerOf60 = Math.pow(60, powerCounter);
+                    const digit = Math.floor(temp / powerOf60);
+                    sexagesimalDigits.push(digit);
+                    temp -= digit * powerOf60;
+                    powerCounter--;
+                }
+            } else {
+                 // Si solo hay parte fraccionaria (ej: 0.5)
+                sexagesimalDigits.push(0); 
+            }
+            
+            // 2. Convertir la Parte Fraccionaria (Multiplicación por 60^-n)
+            let tempFrac = fractionalPart;
+            const MAX_FRAC_PLACES = 3; // Límite de precisión
+            
+            for (let i = 0; i < MAX_FRAC_PLACES && tempFrac > 0.00000000001; i++) {
+                // Multiplicamos por 60
+                let multiplied = tempFrac * 60;
+                
+                // Extraemos el dígito entero (trunca)
+                const digit = Math.floor(multiplied);
+                
+                // Actualizamos el remanente fraccionario, usando toFixed(15) para mantener la precisión
+                // Multiplied - digit es la parte decimal del resultado
+                tempFrac = (multiplied - digit).toFixed(15);
+                
+                // Aseguramos que tempFrac sea tratado como número para la siguiente iteración
+                tempFrac = parseFloat(tempFrac);
+
+                fractionalDigits.push(digit);
+                
+            }
+            
+            // 3. Generar Notación Cuneiforme
+
+            let babylonianHTML = '<div class="babylonian-notation">'; 
+            let decompositionTerms = [];
+            let currentPower = sexagesimalDigits.length - 1; // Potencia inicial
+
+            // A) Parte Entera
+            sexagesimalDigits.forEach((digit, index) => {
+                const power = currentPower - index;
+
+                // Separador de Posición
+                if (index > 0) {
+                    babylonianHTML += `
+                        <div class="text-xl text-gray-500 mx-2 self-end pb-3 select-none" title="Separador de Posición Sexagesimal (Base 60)">
+                            |
+                        </div>
+                    `;
+                }
+                
+                babylonianHTML += cuneiformDigitToHTML(digit, power);
+                if (digit !== 0) {
+                    decompositionTerms.push(`${digit} \\times 60^{${power}}`);
+                }
+            });
+
+            // B) Separador de punto sexagesimal (Simple espacio en blanco)
+            if (fractionalPart > 0) {
+                babylonianHTML += `
+                    <div class="sexagesimal-separator" title="Separador implícito de la unidad (punto sexagesimal)">
+                        <!-- Espacio que separa la parte entera de la fraccionaria -->
+                    </div>
+                `;
+            }
+
+            // C) Parte Fraccionaria
+            fractionalDigits.forEach((digit, index) => {
+                const power = -(index + 1);
+
+                // Separador de Posición
+                if (index > 0) {
+                    babylonianHTML += `
+                        <div class="text-xl text-gray-500 mx-2 self-end pb-3 select-none" title="Separador de Posición Fraccionaria Sexagesimal">
+                            |
+                        </div>
+                    `;
+                }
+                
+                babylonianHTML += cuneiformDigitToHTML(digit, power);
+                 if (digit !== 0) {
+                    decompositionTerms.push(`${digit} \\times 60^{${power}}`);
+                }
+            });
+            
+            babylonianHTML += '</div>'; // Close main notation container
+
+            // 4. Display the decomposition
+            const decomposition = decompositionTerms.join(' + ');
+            
+            babylonianHTML += `
+                <div class="w-full text-center mt-4 pt-4 border-t border-gray-700 text-sm text-gray-400">
+                    <p class="font-bold mb-1">Descomposición Sexagesimal:</p>
+                    <p class="font-mono">${decomposition}</p>
+                </div>
+            `;
+
+            babylonianOutput.innerHTML = babylonianHTML;
+        }
+
+        // 3. Asignación de Event Listeners
+        
+        // Listener Egipcio
+        egyptianInput.addEventListener('input', (e) => {
+            clearTimeout(egyptianInput.timer);
+            egyptianInput.timer = setTimeout(() => {
+                convertToEgyptianHieroglyphics(e.target.value);
+            }, 300);
+        });
+
+        // Listener Babilónico
+        babylonianInput.addEventListener('input', (e) => {
+            clearTimeout(babylonianInput.timer);
+            babylonianInput.timer = setTimeout(() => {
+                // Reemplazar coma por punto si el usuario usa coma
+                const sanitizedValue = e.target.value.replace(',', '.');
+                convertToBabylonian(sanitizedValue);
+            }, 300);
+        });
+
+        // Inicializar la vista al cargar la página
+        window.onload = function() {
+            populateEgyptianDescription();
+            convertToEgyptianHieroglyphics(document.getElementById('numberInput').value || 0); 
+            
+            // Inicializar el input babilónico con el valor problemático
+            babylonianInput.value = 0.0862; 
+            populateBabylonianDescription();
+            convertToBabylonian(babylonianInput.value);
+        };
+        
+    </script>
+</body>
+</html>
